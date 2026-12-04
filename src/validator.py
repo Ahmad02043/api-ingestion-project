@@ -35,12 +35,11 @@ class User(BaseModel):
     company: Company
 
 
-"""
-validate a single user data
-"""
-
-
 def validate_user(user_data):
+    """
+    validate a single user data
+    """
+
     try:
         return User(**user_data)
 
@@ -49,13 +48,12 @@ def validate_user(user_data):
         return None
 
 
-"""
-validate multiple useres data
-separate valid users from unvalid users
-"""
-
-
 def validate_users(users_data):
+    """
+    validate multiple useres data
+    separate valid users from unvalid users
+    """
+
     valid_users = []
     invalid_users = []
 
