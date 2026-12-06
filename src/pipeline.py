@@ -13,72 +13,78 @@ from src.transformer import (
 def run_pipeline():
     """
     Execute the complete API ingestion pipeline.
+    Handle unexpected errors and stop execution safely.
     """
 
-    # Step 1: Extract data
-    print("\nStarting data extraction...")
+    try:
+        # Step 1: Extract data
+        print("\nStarting data extraction...")
 
-    users = fetch_users()
+        users = fetch_users()
 
-    if not users:
-        print("No users received. Pipeline stopped.")
-        return
+        if not users:
+            print("No users received. Pipeline stopped.")
+            return None
 
-    print(f"Successfully extracted {len(users)} users.")
+        print(f"Successfully extracted {len(users)} users.")
 
-    # Step 2: Save original API response
-    print("\nSaving raw data...")
+        # Step 2: Save original API response
+        print("\nSaving raw data...")
 
-    save_raw_data(users)
+        save_raw_data(users)
 
-    # Step 3: Validate data
-    print("\nValidating data...")
+        # Step 3: Validate data
+        print("\nValidating data...")
 
-    valid_users, invalid_users = validate_users(users)
+        valid_users, invalid_users = validate_users(users)
 
-    print("Total users:", len(users))
-    print("Valid users:", len(valid_users))
-    print("Invalid users:", len(invalid_users))
+        print("Total users:", len(users))
+        print("Valid users:", len(valid_users))
+        print("Invalid users:", len(invalid_users))
 
-    if not valid_users:
-        print("No valid users available. Pipeline stopped.")
-        return
+        if not valid_users:
+            print("No valid users available. Pipeline stopped.")
+            return None
 
-    # Step 4: Transform valid records
-    print("\nTransforming data...")
+        # Step 4: Transform valid records
+        print("\nTransforming data...")
 
-    transformed_users = transform_users(valid_users)
+        transformed_users = transform_users(valid_users)
 
-    # Step 5: Create DataFrame
-    print("\nCreating DataFrame...")
+        # Step 5: Create DataFrame
+        print("\nCreating DataFrame...")
 
-    df = create_dataframe(transformed_users)
+        df = create_dataframe(transformed_users)
 
-    # Step 6: Clean missing values
-    print("\nCleaning missing values...")
+        # Step 6: Clean missing values
+        print("\nCleaning missing values...")
 
-    df = clean_missing_values(df)
+        df = clean_missing_values(df)
 
-    # Step 7: Remove duplicates
-    print("\nRemoving duplicate records...")
+        # Step 7: Remove duplicates
+        print("\nRemoving duplicate records...")
 
-    df = remove_duplicates(df)
+        df = remove_duplicates(df)
 
-    # Step 8: Validate final DataFrame
-    print("\nValidating final DataFrame...")
+        # Step 8: Validate final DataFrame
+        print("\nValidating final DataFrame...")
 
-    validate_dataframe(df)
+        validate_dataframe(df)
 
-    # Step 9: Saving processed data as CSV
-    print("\n Saving processed data...")
+        # Step 9: Save processed data as CSV
+        print("\nSaving processed data...")
 
-    save_processed_data(df)
+        save_processed_data(df)
 
-    # Step 10: Saving processed data into SQLite
-    print("\n Saving data to SQLite...")
+        # Step 10: Save processed data into SQLite
+        print("\nSaving data to SQLite...")
 
-    save_to_sqlite(df)
+        save_to_sqlite(df)
 
-    print("\nPipeline completed successfully!")
+        print("\nPipeline completed successfully!")
 
-    return df
+        return df
+
+    except Exception as e:
+        print(f"\nPipeline failed: {e}")
+        return None
