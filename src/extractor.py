@@ -1,4 +1,3 @@
-
 import requests
 import time
 
@@ -6,20 +5,24 @@ API_URL = "https://jsonplaceholder.typicode.com/users"
 
 MAX_RETRIES = 3
 INITIAL_RETRY_DELAY = 2
+PAGE_SIZE = 3
 
 
-def fetch_users():
+def fetch_page(page, limit):
     """
-    Fetch user records from JSONPlaceholder API.
+    Fetch one page of users.
     Retry temporary failures using exponential backoff.
     Respect the Retry-After header for HTTP 429 responses.
     """
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            print(f"API request attempt {attempt}/{MAX_RETRIES}")
+            print(f"API request attempt {attempt}/{MAX_RETRIES} - Page {page}")
 
-            response = requests.get(API_URL, timeout=30)
+            response = requests.get(
+                API_URL, params={"_page": page, "_limit": limit}, timeout=30
+            )
+
             response.raise_for_status()
 
             users = response.json()
@@ -76,3 +79,34 @@ def fetch_users():
             print(f"API request failed after {MAX_RETRIES} attempts: {error}")
 
     return None
+
+
+def fetch_users():
+    """
+    Fetch all users using page-based pagination.
+    """
+
+    all_users = []
+    page = 1
+
+    while True:
+
+        users = fetch_page(page, PAGE_SIZE)
+
+        if users is None:
+            print("Failed to retrieve a page. Stopping extraction.")
+            return None
+
+        if len(users) == 0:
+            print("No more users found. Pagination completed.")
+            break
+
+        all_users.extend(users)
+
+        print(f"Page {page}: Retrieved {len(users)} users.")
+
+        page += 1
+
+    print(f"Total users retrieved: {len(all_users)}")
+
+    return all_users
