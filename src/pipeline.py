@@ -8,6 +8,9 @@ from src.transformer import (
     remove_duplicates,
     validate_dataframe,
 )
+from src.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 def run_pipeline():
@@ -18,73 +21,73 @@ def run_pipeline():
 
     try:
         # Step 1: Extract data
-        print("\nStarting data extraction...")
+        logger.info("Starting data extraction...")
 
         users = fetch_users()
 
         if not users:
-            print("No users received. Pipeline stopped.")
+            logger.warning("No users received. Pipeline stopped.")
             return None
 
-        print(f"Successfully extracted {len(users)} users.")
+        logger.info("Successfully extracted %s users.", len(users))
 
         # Step 2: Save original API response
-        print("\nSaving raw data...")
+        logger.info("Saving raw data...")
 
         save_raw_data(users)
 
         # Step 3: Validate data
-        print("\nValidating data...")
+        logger.info("Validating data...")
 
         valid_users, invalid_users = validate_users(users)
 
-        print("Total users:", len(users))
-        print("Valid users:", len(valid_users))
-        print("Invalid users:", len(invalid_users))
+        logger.info("Total users: %s", len(users))
+        logger.info("Valid users: %s", len(valid_users))
+        logger.info("Invalid users: %s", len(invalid_users))
 
         if not valid_users:
-            print("No valid users available. Pipeline stopped.")
+            logger.warning("No valid users available. Pipeline stopped.")
             return None
 
         # Step 4: Transform valid records
-        print("\nTransforming data...")
+        logger.info("Transforming data...")
 
         transformed_users = transform_users(valid_users)
 
         # Step 5: Create DataFrame
-        print("\nCreating DataFrame...")
+        logger.info("Creating DataFrame...")
 
         df = create_dataframe(transformed_users)
 
         # Step 6: Clean missing values
-        print("\nCleaning missing values...")
+        logger.info("Cleaning missing values...")
 
         df = clean_missing_values(df)
 
         # Step 7: Remove duplicates
-        print("\nRemoving duplicate records...")
+        logger.info("Removing duplicate records...")
 
         df = remove_duplicates(df)
 
         # Step 8: Validate final DataFrame
-        print("\nValidating final DataFrame...")
+        logger.info("Validating final DataFrame...")
 
         validate_dataframe(df)
 
         # Step 9: Save processed data as CSV
-        print("\nSaving processed data...")
+        logger.info("Saving processed data...")
 
         save_processed_data(df)
 
         # Step 10: Save processed data into SQLite
-        print("\nSaving data to SQLite...")
+        logger.info("Saving data to SQLite...")
 
         save_to_sqlite(df)
 
-        print("\nPipeline completed successfully!")
+        logger.info("Pipeline completed successfully!")
 
         return df
 
-    except Exception as e:
-        print(f"\nPipeline failed: {e}")
+    except Exception:
+        logger.exception("Pipeline failed due to an unexpected error.")
         return None

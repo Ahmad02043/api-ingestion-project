@@ -1,4 +1,7 @@
 from pydantic import BaseModel, ValidationError
+from src.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 # 1. Validate geographical coordinates
@@ -44,7 +47,11 @@ def validate_user(user_data):
         return User(**user_data)
 
     except ValidationError as error:
-        print(f"User has validation error: {error}")
+        logger.warning(
+            "User validation failed. User ID: %s. Error: %s",
+            user_data.get("id", "Unknown"),
+            error,
+        )
         return None
 
 
@@ -63,6 +70,6 @@ def validate_users(users_data):
         if validated_user is not None:
             valid_users.append(validated_user)
         else:
-            invalid_users.append(users_data)
+            invalid_users.append(user)
 
     return valid_users, invalid_users

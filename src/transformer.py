@@ -1,4 +1,7 @@
 import pandas as pd
+from src.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 def transform_user(user):
@@ -41,6 +44,7 @@ def transform_users(users):
         transformed_user = transform_user(user)
         transformed_users.append(transformed_user)
 
+    logger.info("Successfully transformed %s users.", len(transformed_users))
     return transformed_users
 
 
@@ -51,6 +55,11 @@ def create_dataframe(transformed_users):
     """
 
     dataframe = pd.DataFrame(transformed_users)
+    logger.info(
+        "DataFrame created successfully. Rows: %s, Columns: %s",
+        len(dataframe),
+        len(dataframe.columns),
+    )
     return dataframe
 
 
@@ -59,7 +68,13 @@ def clean_missing_values(dataframe):
     Remove records that have missing user IDs.
     """
 
+    initial_count = len(dataframe)
+
     dataframe = dataframe.dropna(subset=["id"])
+
+    removed_count = initial_count - len(dataframe)
+
+    logger.info("Missing ID cleanup completed. Removed %s records.", removed_count)
     return dataframe
 
 
@@ -68,7 +83,13 @@ def remove_duplicates(dataframe):
     Remove duplicate users based on their ID.
     """
 
+    initial_count = len(dataframe)
+
     dataframe = dataframe.drop_duplicates(subset=["id"], keep="first")
+
+    removed_count = initial_count - len(dataframe)
+
+    logger.info("Duplicate removal completed. Removed %s records.", removed_count)
     return dataframe
 
 
@@ -77,17 +98,21 @@ def validate_dataframe(dataframe):
     Perform basic validation on the transformed DataFrame.
     """
 
-    print("\nTotal records:", len(dataframe))
-    print("Total columns:", len(dataframe.columns))
+    logger.info("DataFrame validation started.")
 
-    print("\nMissing values:")
-    print(dataframe.isnull().sum())
+    logger.info("Total records: %s", len(dataframe))
+    logger.info("Total columns: %s", len(dataframe.columns))
 
-    print("\nDuplicate user IDs:")
-    print(dataframe["id"].duplicated().sum())
+    missing_values = dataframe.isnull().sum()
+    logger.info("Missing values: \n%s", missing_values.to_string())
 
-    print("\nUnique user IDs:")
-    print(dataframe["id"].nunique())
+    duplicate_ids = dataframe["id"].duplicated().sum()
+    logger.info("Duplicate user IDs: \n%s", duplicate_ids)
 
-    print("\nData types:")
-    print(dataframe.dtypes)
+    unique_ids = dataframe["id"].nunique()
+    logger.info("Unique user IDs: \n%s", unique_ids)
+
+    data_types = dataframe.dtypes
+    logger.info("Data types: \n%s", data_types.to_string())
+
+    logger.info("DataFrame validation completed.")
