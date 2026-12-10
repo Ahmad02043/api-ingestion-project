@@ -20,3 +20,7 @@ logs/*.log
 
 # SQLite database
 data/processed/*.db
+
+# Test coverage
+.coverage
+htmlcov/
