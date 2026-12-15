@@ -59,7 +59,7 @@ def test_fetch_users_pagination():
     assert result[2]["id"] == 3
 
     # Verify that three pages were requested.
-    mock_fetch.assert_has_calls([call(1, 3), call(2, 3), call(3, 3)])
+    mock_fetch.assert_has_calls([call(1, 10), call(2, 10), call(3, 10)])
 
     assert mock_fetch.call_count == 3
 

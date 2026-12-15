@@ -1,14 +1,9 @@
 import requests
 import time
 from src.logger import get_logger
+from config import API_URL, MAX_RETRIES, INITIAL_RETRY_DELAY, PAGE_SIZE
 
 logger = get_logger(__name__)
-
-API_URL = "https://jsonplaceholder.typicode.com/users"
-
-MAX_RETRIES = 3
-INITIAL_RETRY_DELAY = 2
-PAGE_SIZE = 3
 
 
 def fetch_page(page, limit):
